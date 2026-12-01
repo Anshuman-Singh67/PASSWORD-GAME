@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberBreach - Password Cracker Game</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --accent: #58a6ff;
+      --correct: #238636;
+      --present: #d29922;
+      --absent: #3d444d;
+      --terminal-green: #39d353;
+      --danger: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      color: var(--terminal-green);
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .subhead {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-bottom: 20px;
+    }
+
+    .setup-panel {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    select, button {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    select:focus, button:focus, input:focus {
+      outline: 2px solid var(--accent);
+    }
+
+    button:hover {
+      background: #30363d;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      font-size: 0.85rem;
+    }
+
+    .hint-box {
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px dashed var(--accent);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #79c0ff;
+    }
+
+    .hint-box strong {
+      color: #fff;
+    }
+
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cell {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border-radius: 4px;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .cell.correct {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #fff;
+    }
+
+    .cell.present {
+      background: var(--present);
+      border-color: var(--present);
+      color: #fff;
+    }
+
+    .cell.absent {
+      background: var(--absent);
+      border-color: var(--absent);
+      color: #8b949e;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      padding: 12px;
+      color: #fff;
+      font-size: 1.1rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 4px;
+    }
+
+    .submit-btn {
+      background: var(--terminal-green);
+      color: #000;
+      border: none;
+    }
+
+    .submit-btn:hover {
+      background: #2ea043;
+    }
+
+    .message {
+      text-align: center;
+      font-size: 0.95rem;
+      min-height: 24px;
+      font-weight: bold;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+      font-size: 0.75rem;
+      color: #8b949e;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Password Breach</h1>
+    <p class="subhead">Hack into security terminals level by level</p>
+
+    <div class="setup-panel">
+      <select id="difficultySelect">
+        <option value="easy">Easy (4 Letters)</option>
+        <option value="medium">Medium (6 Letters)</option>
+        <option value="hard">Hard (8 Letters)</option>
+      </select>
+      <button id="startBtn">Start / Reset Game</button>
+    </div>
+
+    <div class="hud">
+      <span>STAGE: <b id="stageText">1/5</b></span>
+      <span>ATTEMPTS LEFT: <b id="attemptsText">6</b></span>
+    </div>
+
+    <div class="hint-box" id="hintBox">
+      <strong>Intel Clue:</strong> <span id="hintContent">No hint for Stage 1. Guess to begin!</span>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="input-group">
+      <input type="text" id="guessInput" autocomplete="off" placeholder="TYPE GUESS" />
+      <button class="submit-btn" id="submitBtn">ENTER</button>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-box" style="background: var(--correct)"></div> Correct Spot
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background: var(--present)"></div> Wrong Spot
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background: var(--absent)"></div> Absent
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Audio feedback using Web Audio API
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq, duration) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.value = freq;
+        osc.type = "sine";
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const GAME_DATA = {
+      easy: {
+        len: 4,
+        maxAttempts: 6,
+        stages: [
+          { word: "CODE", nextHint: "Secures physical or digital vaults." },
+          { word: "LOCK", nextHint: "Raw data and information used by programs." },
+          { word: "DATA", nextHint: "Composed of 8 binary bits." },
+          { word: "BYTE", nextHint: "A barrier or entrance point." },
+          { word: "GATE", nextHint: null }
+        ]
+      },
+      medium: {
+        len: 6,
+        maxAttempts: 6,
+        stages: [
+          { word: "CIPHER", nextHint: "Host computer delivering services to network clients." },
+          { word: "SERVER", nextHint: "Array or quantity having direction & magnitude." },
+          { word: "VECTOR", nextHint: "Base-2 numeric system." },
+          { word: "BINARY", nextHint: "A small chunk of data transmitted across IP." },
+          { word: "PACKET", nextHint: null }
+        ]
+      },
+      hard: {
+        len: 8,
+        maxAttempts: 7,
+        stages: [
+          { word: "FIREWALL", nextHint: "Defense state against unauthorized threats." },
+          { word: "SECURITY", nextHint: "The interactive shell/console window." },
+          { word: "TERMINAL", nextHint: "Standardized protocol or rules governing networks." },
+          { word: "PROTOCOL", nextHint: "The private string required for system authentication." },
+          { word: "PASSWORD", nextHint: null }
+        ]
+      }
+    };
+
+    let currentDifficulty = "easy";
+    let currentStageIndex = 0;
+    let attemptsRemaining = 6;
+    let unlockedHint = null;
+    let gameOver = false;
+
+    const board = document.getElementById("board");
+    const guessInput = document.getElementById("guessInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const startBtn = document.getElementById("startBtn");
+    const difficultySelect = document.getElementById("difficultySelect");
+    const stageText = document.getElementById("stageText");
+    const attemptsText = document.getElementById("attemptsText");
+    const hintContent = document.getElementById("hintContent");
+    const message = document.getElementById("message");
+
+    function initGame() {
+      currentDifficulty = difficultySelect.value;
+      currentStageIndex = 0;
+      unlockedHint = null;
+      loadStage();
+    }
+
+    function loadStage() {
+      gameOver = false;
+      const config = GAME_DATA[currentDifficulty];
+      const stage = config.stages[currentStageIndex];
+      attemptsRemaining = config.maxAttempts;
+
+      stageText.textContent = `${currentStageIndex + 1}/${config.stages.length}`;
+      attemptsText.textContent = attemptsRemaining;
+      
+      guessInput.value = "";
+      guessInput.maxLength = config.len;
+      guessInput.disabled = false;
+      submitBtn.disabled = false;
+      message.textContent = "";
+      guessInput.focus();
+
+      if (unlockedHint) {
+        hintContent.textContent = unlockedHint;
+      } else {
+        hintContent.textContent = "Crack the first layer to uncover intelligence for the next!";
+      }
+
+      // Render empty board grid
+      board.innerHTML = "";
+      for (let r = 0; r < config.maxAttempts; r++) {
+        const row = document.createElement("div");
+        row.className = "row";
+        for (let c = 0; c < config.len; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          row.appendChild(cell);
+        }
+        board.appendChild(row);
+      }
+    }
+
+    function handleGuess() {
+      if (gameOver) return;
+      
+      const config = GAME_DATA[currentDifficulty];
+      const target = config.stages[currentStageIndex].word;
+      const guess = guessInput.value.trim().toUpperCase();
+
+      if (guess.length !== config.len) {
+        message.style.color = "var(--present)";
+        message.textContent = `Input must be exactly ${config.len} characters!`;
+        beep(220, 0.15);
+        return;
+      }
+
+      const rowIndex = config.maxAttempts - attemptsRemaining;
+      const row = board.children[rowIndex];
+      const cells = row.children;
+
+      // Duplicate-safe letter evaluation
+      const targetArr = target.split("");
+      const guessArr = guess.split("");
+      const status = new Array(config.len).fill("absent");
+
+      // Pass 1: exact matches
+      for (let i = 0; i < config.len; i++) {
+        if (guessArr[i] === targetArr[i]) {
+          status[i] = "correct";
+          targetArr[i] = null;
+          guessArr[i] = null;
+        }
+      }
+
+      // Pass 2: wrong spot matches
+      for (let i = 0; i < config.len; i++) {
+        if (guessArr[i] !== null) {
+          const foundIdx = targetArr.indexOf(guessArr[i]);
+          if (foundIdx !== -1) {
+            status[i] = "present";
+            targetArr[foundIdx] = null;
+          }
+        }
+      }
+
+      // Apply styles to tiles
+      for (let i = 0; i < config.len; i++) {
+        cells[i].textContent = guess[i];
+        cells[i].classList.add(status[i]);
+      }
+
+      attemptsRemaining--;
+      attemptsText.textContent = attemptsRemaining;
+      guessInput.value = "";
+
+      if (guess === target) {
+        beep(600, 0.2);
+        const nextHint = config.stages[currentStageIndex].nextHint;
+        
+        if (nextHint) {
+          unlockedHint = nextHint;
+          currentStageIndex++;
+          message.style.color = "var(--terminal-green)";
+          message.textContent = "PASSWORD ACCEPTED! Loading next security stage...";
+          guessInput.disabled = true;
+          submitBtn.disabled = true;
+          setTimeout(loadStage, 1800);
+        } else {
+          message.style.color = "var(--terminal-green)";
+          message.textContent = "OVERRIDE COMPLETE! YOU CLEARED ALL LEVELS!";
+          gameOver = true;
+          guessInput.disabled = true;
+          submitBtn.disabled = true;
+        }
+        return;
+      }
+
+      if (attemptsRemaining === 0) {
+        beep(150, 0.4);
+        message.style.color = "var(--danger)";
+        message.textContent = `SYSTEM LOCKOUT! Password was ${target}. Click 'Start / Reset Game'`;
+        gameOver = true;
+        guessInput.disabled = true;
+        submitBtn.disabled = true;
+      } else {
+        beep(350, 0.1);
+        message.style.color = "var(--text)";
+        message.textContent = "Access denied. Analyze feedback.";
+      }
+    }
+
+    submitBtn.addEventListener("click", handleGuess);
+    guessInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleGuess();
+    });
+    startBtn.addEventListener("click", initGame);
+
+    // Start on load
+    initGame();
+  </script>
+</body>
+</html>
